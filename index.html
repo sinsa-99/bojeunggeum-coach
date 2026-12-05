@@ -416,12 +416,43 @@ function toggleLargeText() {
   document.getElementById('btnLarge').classList.toggle('on');
 }
 
+function pickKoreanFemaleVoice() {
+  const voices = window.speechSynthesis.getVoices() || [];
+  const ko = voices.filter(v => /ko[-_]?KR|^ko$/i.test(v.lang));
+  const prefer = ['Google 한국의', 'SunHi', 'Seoyeon', 'Sora', 'Heami', 'Yuna'];
+  for (const name of prefer) {
+    const hit = ko.find(v => v.name.includes(name));
+    if (hit) return hit;
+  }
+  const safe = ko.find(v => !/Eddy|Flo|Grand|Reed|Rocko|Sandy|Shelley|Jester|Albert|Bad|Bahh|Bells|Boing|Bubbles|Cellos|Good|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox/i.test(v.name));
+  return safe || ko[0] || null;
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
 function speakSummary() {
   if (!('speechSynthesis' in window)) { alert('이 브라우저는 음성 읽기를 지원하지 않습니다.'); return; }
+  const btn = document.getElementById('btnSpeak');
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    if (btn) btn.textContent = '음성 읽기';
+    return;
+  }
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(currentSummarySpeech || '진단 결과가 없습니다.');
+  const cleanText = (currentSummarySpeech || '진단 결과가 없습니다.')
+    .replace(/[🔴🟡🟢⚠️🚨✅💬🎉]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const u = new SpeechSynthesisUtterance(cleanText);
   u.lang = 'ko-KR';
-  u.rate = 0.96;
+  const v = pickKoreanFemaleVoice();
+  if (v) u.voice = v;
+  u.rate = 1.0;
+  u.pitch = 1.05;
+  u.onstart = () => { if (btn) btn.textContent = '음성 중지'; };
+  u.onend = u.onerror = () => { if (btn) btn.textContent = '음성 읽기'; };
   window.speechSynthesis.speak(u);
 }
 
