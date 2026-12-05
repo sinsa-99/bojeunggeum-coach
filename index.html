@@ -419,7 +419,7 @@ function toggleLargeText() {
 function pickKoreanFemaleVoice() {
   const voices = window.speechSynthesis.getVoices() || [];
   const ko = voices.filter(v => /ko[-_]?KR|^ko$/i.test(v.lang));
-  const prefer = ['Google 한국의', 'SunHi', 'Seoyeon', 'Sora', 'Heami', 'Yuna'];
+  const prefer = ['Google 한국의', 'SunHi', 'Seoyeon', 'Sora', 'Heami', '유나', 'Yuna'];
   for (const name of prefer) {
     const hit = ko.find(v => v.name.includes(name));
     if (hit) return hit;
